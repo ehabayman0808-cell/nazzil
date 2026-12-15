@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d10">
+<title>نزّل — حمّل الفيديو من أي رابط</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e5342b'/><path d='M16 8v10m0 0 4-4m-4 4-4-4M9 22h14' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #15171c;
+    --panel-2: #1b1e25;
+    --line: #262a33;
+    --text: #eef0f4;
+    --muted: #9aa1ad;
+    --accent: #e5342b;
+    --accent-dim: #b8291f;
+    --ok: #35c07a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .wrap { width: 100%; max-width: 620px; margin: 0 auto; padding: 28px 18px 40px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+    display: grid; place-items: center; flex: 0 0 auto;
+  }
+  .logo svg { width: 20px; height: 20px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  .tagline { color: var(--muted); font-size: 14px; margin: 2px 0 22px; }
+
+  form { display: flex; gap: 8px; }
+  input[type="url"] {
+    flex: 1 1 auto; min-width: 0;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 14px; font-size: 15px; font-family: inherit;
+    direction: ltr; text-align: left;
+  }
+  input[type="url"]::placeholder { color: #6b7280; direction: rtl; text-align: right; }
+  input[type="url"]:focus { outline: none; border-color: var(--accent-dim); }
+  button {
+    font-family: inherit; font-size: 15px; font-weight: 600;
+    border: 0; border-radius: var(--radius); cursor: pointer;
+    background: var(--accent); color: #fff; padding: 14px 22px;
+    transition: background .15s ease, opacity .15s ease;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { background: var(--accent-dim); }
+  button:disabled { opacity: .55; cursor: default; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; margin-top: 22px;
+  }
+  .media { display: flex; gap: 12px; align-items: flex-start; }
+  .thumb {
+    width: clamp(148px, 32%, 210px); aspect-ratio: 16 / 9; flex: 0 0 auto;
+    background: var(--panel-2); border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .meta { min-width: 0; }
+  .title {
+    font-size: 15px; font-weight: 600; margin: 0 0 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sub { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .quality { margin-top: 16px; }
+  .quality h2 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; padding: 9px 14px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit; display: flex; flex-direction: column;
+    align-items: center; line-height: 1.25; gap: 2px;
+  }
+  .chip:hover:not(:disabled) { border-color: var(--accent); }
+  .chip small { color: var(--muted); font-size: 11px; font-weight: 400; }
+  .chip.active { border-color: var(--accent); background: #241416; }
+
+  .progress-wrap { margin-top: 16px; }
+  .bar { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .3s ease; }
+  .status { color: var(--muted); font-size: 13px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; }
+
+  .ready { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .ready a {
+    color: #fff; text-decoration: none; background: var(--accent);
+    padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 14px;
+  }
+  .ready a:hover { background: var(--accent-dim); }
+  .ready span { color: var(--muted); font-size: 13px; }
+
+  .error {
+    margin-top: 18px; border: 1px solid #5a2320; background: #1d1214;
+    color: #ffb4ae; border-radius: var(--radius); padding: 12px 14px; font-size: 14px;
+  }
+
+  footer { margin-top: auto; padding: 22px 18px; text-align: center; color: #5f6672; font-size: 12px; }
+  @media (max-width: 460px) {
+    .media { flex-direction: column; }
+    .thumb { width: 100%; }
+    form { flex-wrap: wrap; }
+    form button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/>
+      </svg>
+    </div>
+    <h1>نزّل</h1>
+  </header>
+  <p class="tagline">الصق رابط الفيديو، اختر الجودة، وحمّله.</p>
+
+  <form id="form" autocomplete="off">
+    <input id="url" type="url" inputmode="url" dir="ltr"
+           placeholder="https://www.youtube.com/watch?v=..." required
+           aria-label="رابط الفيديو">
+    <button id="go" type="submit">جلب</button>
+  </form>
+  <p class="hint">يدعم معظم مواقع الفيديو. لا يعمل مع الفيديوهات الخاصة أو المحجوبة.</p>
+
+  <div class="error" id="error" hidden role="alert"></div>
+
+  <section class="card" id="card" hidden>
+    <div class="media">
+      <div class="thumb"><img id="thumb" alt="" referrerpolicy="no-referrer" loading="lazy"></div>
+      <div class="meta">
+        <p class="title" id="title"></p>
+        <div class="sub">
+          <span id="duration" hidden></span>
+          <span id="uploader" hidden></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quality" id="quality" hidden>
+      <h2>اختر الجودة</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap" hidden>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="status"><span id="statusText">جارٍ التحضير…</span><span id="statusPct"></span></div>
+    </div>
+
+    <div class="ready" id="ready" hidden>
+      <a id="downloadLink" href="#" download>تحميل الملف</a>
+      <span id="fileInfo"></span>
+    </div>
+  </section>
+</div>
+
+<footer>بدون إعلانات، بدون تتبّع. الملفات تُحذف من الخادم بعد التحميل.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), input = $("url"), goBtn = $("go");
+  var errorBox = $("error"), card = $("card");
+  var thumb = $("thumb"), titleEl = $("title"), durEl = $("duration"), upEl = $("uploader");
+  var quality = $("quality"), chips = $("chips");
+  var progressWrap = $("progressWrap"), bar = $("bar"), statusText = $("statusText"), statusPct = $("statusPct");
+  var ready = $("ready"), downloadLink = $("downloadLink"), fileInfo = $("fileInfo");
+
+  var state = { info: null, option: null, timer: null, job: null };
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  }
+  function clearError() { errorBox.hidden = true; errorBox.textContent = ""; }
+
+  function fmtSize(bytes) {
+    if (!bytes) return "";
+    var mb = bytes / (1024 * 1024);
+    if (mb >= 1024) return (mb / 1024).toFixed(1) + " جيجابايت";
+    if (mb >= 1) return Math.round(mb) + " ميجابايت";
+    return Math.max(1, Math.round(bytes / 1024)) + " كيلوبايت";
+  }
+
+  function resetResult() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    state.option = null; state.job = null;
+    quality.hidden = true; chips.innerHTML = "";
+    progressWrap.hidden = true; bar.style.width = "0%";
+    ready.hidden = true; downloadLink.removeAttribute("href");
+    fileInfo.textContent = "";
+  }
+
+  function api(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var msg = (data && data.error && data.error.message) || "حدث خطأ غير متوقع.";
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  function renderInfo(info) {
+    state.info = info;
+    titleEl.textContent = info.title || "فيديو";
+    if (info.thumbnail) {
+      thumb.src = info.thumbnail;
+      thumb.style.visibility = "visible";
+    } else {
+      thumb.removeAttribute("src");
+    }
+    if (info.duration_label) { durEl.textContent = info.duration_label; durEl.hidden = false; }
+    else { durEl.hidden = true; }
+    if (info.uploader) { upEl.textContent = info.uploader; upEl.hidden = false; }
+    else { upEl.hidden = true; }
+
+    chips.innerHTML = "";
+    (info.options || []).forEach(function (opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("data-id", opt.id);
+      var label = document.createElement("span");
+      label.textContent = opt.label + (opt.kind === "audio" ? "" : " · " + (opt.ext || "mp4"));
+      b.appendChild(label);
+      var size = fmtSize(opt.filesize);
+      if (size) {
+        var small = document.createElement("small");
+        small.textContent = "≈ " + size;
+        b.appendChild(small);
+      }
+      b.addEventListener("click", function () { startDownload(opt, b); });
+      chips.appendChild(b);
+    });
+    quality.hidden = !(info.options && info.options.length);
+    card.hidden = false;
+  }
+
+  function startDownload(opt, btn) {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    Array.prototype.forEach.call(chips.children, function (c) { c.classList.remove("active"); });
+    btn.classList.add("active");
+    ready.hidden = true;
+    progressWrap.hidden = false;
+    bar.style.width = "0%";
+    statusText.textContent = "جارٍ التحضير…";
+    statusPct.textContent = "";
+
+    api("/api/jobs", { url: state.info.webpage_url || input.value.trim(), option: opt.id })
+      .then(function (job) {
+        state.job = job;
+        poll(job.id);
+      })
+      .catch(function (err) {
+        progressWrap.hidden = true;
+        showError(err.message);
+      });
+  }
+
+  function poll(id) {
+    state.timer = setInterval(function () {
+      fetch("/api/jobs/" + encodeURIComponent(id))
+        .then(function (r) { return r.json(); })
+        .then(function (job) {
+          if (job.error && job.status === "error") {
+            clearInterval(state.timer); state.timer = null;
+            progressWrap.hidden = true;
+            showError(job.error.message);
+            return;
+          }
+          if (job.status === "ready") {
+            clearInterval(state.timer); state.timer = null;
+            bar.style.width = "100%";
+            statusText.textContent = "تم التحضير";
+            statusPct.textContent = "";
+            var link = "/api/jobs/" + encodeURIComponent(id) + "/file";
+            downloadLink.href = link;
+            downloadLink.setAttribute("download", job.filename || "");
+            fileInfo.textContent = "جاهز" + (job.size ? " · " + fmtSize(job.size) : "");
+            ready.hidden = false;
+            progressWrap.hidden = true;
+            // Start the transfer right away, the user asked for the file.
+            window.location.href = link;
+            return;
+          }
+          var pct = job.progress;
+          if (typeof pct === "number") {
+            bar.style.width = Math.max(2, pct) + "%";
+            statusPct.textContent = Math.round(pct) + "%";
+            if (job.speed) statusText.textContent = "جارٍ التحميل… " + fmtSize(job.speed) + "/ث";
+            else if (pct >= 99) statusText.textContent = "جارٍ الدمج…";
+          }
+        })
+        .catch(function () { /* transient, keep polling */ });
+    }, 900);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var url = input.value.trim();
+    if (!url) return;
+    clearError();
+    resetResult();
+    card.hidden = true;
+    goBtn.disabled = true;
+    goBtn.textContent = "جارٍ الجلب…";
+
+    api("/api/info", { url: url })
+      .then(function (info) {
+        renderInfo(info);
+      })
+      .catch(function (err) {
+        card.hidden = true;
+        showError(err.message);
+      })
+      .finally(function () {
+        goBtn.disabled = false;
+        goBtn.textContent = "جلب";
+      });
+  });
+})();
+</script>
+</body>
+</html>
