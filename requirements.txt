@@ -1,0 +1,6 @@
+Flask==3.0.3
+gunicorn==22.0.0
+yt-dlp==2026.10.21
+# yt-dlp uses curl_cffi for browser impersonation, which some sites require
+# (Dailymotion among them). yt-dlp 2026.10.21 supports 0.10.x - 0.16.x only.
+curl-cffi>=0.10,<0.17
