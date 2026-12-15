@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: nazzil
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MAX_FILESIZE_MB
+        value: "500"
+      - key: JOB_TTL_MIN
+        value: "60"
+      - key: MAX_HEIGHTS
+        value: "6"
